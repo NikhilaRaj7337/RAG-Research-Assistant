@@ -10,7 +10,7 @@ Test set format (eval/test_set.jsonl), one JSON object per line:
 
 Reports, averaged over the test set:
   - answer_relevance   : cosine similarity between answer & reference embeddings (0-1)
-  - retrieval_precision_at_k : fraction of questions where gold_source appears in
+  - retrieval_recall_at_k : fraction of questions where gold_source appears in
                                 the top-k retrieved chunks
   - hallucination_rate : fraction of answer sentences NOT supported by retrieved
                           context, as judged by an LLM grader (0 = fully grounded)
@@ -81,7 +81,7 @@ def main():
     with open(args.test_set) as f:
         test_cases = [json.loads(line) for line in f if line.strip()]
 
-    relevances, precisions, total_claims_sum, unsupported_sum = [], [], 0, 0
+    relevances, recalls, total_claims_sum, unsupported_sum = [], [], 0, 0
 
     for case in test_cases:
         session.reset()
@@ -94,10 +94,10 @@ def main():
         ref_vec = embedder.embed_query(case["reference_answer"])
         relevances.append(cosine_sim(ans_vec, ref_vec))
 
-        # 2. Retrieval precision@k
+        # 2. Retrieval recall@k
         gold = case.get("gold_source")
         hit = any(gold and gold in doc.metadata.get("source", "") for doc in sources)
-        precisions.append(1.0 if hit else 0.0)
+        recalls.append(1.0 if hit else 0.0)
 
         # 3. Hallucination proxy
         context = "\n\n".join(doc.page_content for doc in sources)
@@ -110,7 +110,7 @@ def main():
     n = len(test_cases)
     print(f"Evaluated {n} questions\n")
     print(f"Answer relevance (mean cosine sim): {np.mean(relevances):.3f}")
-    print(f"Retrieval precision@{args.k}:         {np.mean(precisions):.3f}")
+    print(f"Retrieval recall@{args.k}:         {np.mean(recalls):.3f}")
     if total_claims_sum > 0:
         print(f"Hallucination rate (unsupported/total claims): {unsupported_sum / total_claims_sum:.3f}")
     else:

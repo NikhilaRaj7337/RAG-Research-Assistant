@@ -2,7 +2,7 @@
 
 A document Q&A agent built with **LangChain + Gemini (swappable to GPT-4) + FAISS**, featuring
 multi-turn conversational memory, three configurable chunking strategies, and an evaluation
-harness for measuring answer relevance, retrieval precision, and hallucination rate against a
+harness for measuring answer relevance, retrieval recall, and hallucination rate against a
 labeled test set.
 
 ## Architecture
@@ -33,7 +33,7 @@ labeled test set.
   and reports three metrics, averaged across the set:
   - **Answer relevance** — cosine similarity between the generated answer's embedding and a
     reference answer's embedding.
-  - **Retrieval precision@k** — whether the labeled gold-source document appears among the
+  - **Retrieval recall@k** — whether the labeled gold-source document appears among the
     top-k retrieved chunks.
   - **Hallucination rate** — an LLM grader decomposes the answer into individual factual claims
     and reports the fraction not directly supported by the retrieved context.
@@ -91,11 +91,11 @@ sample corpus in `data/sample_docs/`, using `gemini-3.5-flash-lite`:
 | Metric | Score |
 |---|---|
 | Answer relevance (mean cosine similarity vs. reference) | 0.840 |
-| Retrieval precision@4 | 1.000 |
+| Retrieval recall@4 (gold document in top 4) | 1.000 |
 | Hallucination rate (fraction of unsupported claims) | 0.000 |
 
-**On the perfect retrieval precision@4**: the sample corpus has only two source documents, so a
-perfect precision@4 here is expected rather than a strong claim — with just two possible source
+**On the perfect retrieval recall@4**: the sample corpus has only two source documents, so a
+perfect recall@4 here is expected rather than a strong claim — with just two possible source
 files, the correct one showing up in the top 4 retrieved chunks isn't a hard bar to clear. This
 metric would be far more meaningful measured against a larger document set with more plausible
 distractor chunks; treat it as "the pipeline works correctly on a small known set," not as

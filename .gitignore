@@ -5,3 +5,6 @@ __pycache__/
 data/faiss_index/
 data/embedding_cache.jsonl
 .DS_Store
+
+data/faiss_index_ui/
+.streamlit/secrets.toml

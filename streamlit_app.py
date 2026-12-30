@@ -188,13 +188,13 @@ with eval_tab:
     st.markdown(
         "`eval/evaluate.py` runs a labeled test set through the same chain and reports:\n"
         "- **Answer relevance**: cosine similarity between the answer and a reference answer\n"
-        "- **Retrieval precision@k**: whether the correct source document is in the top-k chunks\n"
+        "- **Retrieval recall@k**: whether the correct source document is in the top-k chunks\n"
         "- **Hallucination rate**: an LLM grader splits each answer into claims and checks "
         "each one against the retrieved context"
     )
     st.markdown("**Last measured results** (4-question test set, 2-document sample corpus):")
     st.table({
-        "Metric": ["Answer relevance (mean cosine)", "Retrieval precision@4",
+        "Metric": ["Answer relevance (mean cosine)", "Retrieval recall@4",
                    "Hallucination rate"],
         "Score": ["0.840", "1.000", "0.000"],
     })
